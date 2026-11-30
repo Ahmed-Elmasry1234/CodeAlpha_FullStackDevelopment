@@ -1,0 +1,22 @@
+<article class="post">
+  <header>
+    {% include "social/_avatar.html" with profile=post.author.profile %}
+    <div>
+      <a class="who" href="{% url 'profile' post.author.username %}">{{ post.author.profile.name }}</a>
+      <a class="when" href="{{ post.get_absolute_url }}"><time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|timesince }} ago</time></a>
+    </div>
+  </header>
+  <p class="text">{{ post.text|linebreaksbr }}</p>
+  <footer>
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'like' post.pk %}" data-like>
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <input type="hidden" name="action" value="{% if post.liked %}unlike{% else %}like{% endif %}">
+        <button class="like" aria-pressed="{{ post.liked|yesno:'true,false' }}"><span aria-hidden="true">♥</span> Like <span class="count">{{ post.like_count }}</span></button>
+      </form>
+    {% else %}
+      <a href="{% url 'login' %}?next={{ post.get_absolute_url }}">♥ {{ post.like_count }}</a>
+    {% endif %}
+    <a href="{{ post.get_absolute_url }}">{{ post.comment_count }} comment{{ post.comment_count|pluralize }}</a>
+  </footer>
+</article>

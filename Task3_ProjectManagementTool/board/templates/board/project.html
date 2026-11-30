@@ -1,0 +1,42 @@
+{% extends "board/base.html" %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'dashboard' %}">All projects</a></p>
+<h1>{{ project.name }}</h1>
+{% if project.description %}<p>{{ project.description }}</p>{% endif %}
+<p id="live-state" class="meta" data-project="{{ project.pk }}">Live updates: connecting</p>
+
+<details class="panel" {% if form.errors %}open{% endif %}>
+  <summary>Add a task</summary>
+  <form class="task-form" method="post">{% csrf_token %}{{ form.as_p }}<button>Add task</button></form>
+</details>
+
+<div id="columns" data-url="{% url 'columns' project.pk %}">{% include "board/_columns.html" %}</div>
+
+<section class="panel members">
+  <h2>Members</h2>
+  <ul>
+    {% for member in members %}
+      <li>
+        <span>{{ member.username }}{% if member == project.owner %} (owner){% endif %}</span>
+        {% if member != project.owner %}{% if user == project.owner or user == member %}
+          <form method="post" action="{% url 'member-remove' project.pk member.pk %}" data-confirm="Remove {{ member.username }} from this project?">
+            {% csrf_token %}<button class="link">{% if user == member %}Leave project{% else %}Remove{% endif %}</button>
+          </form>
+        {% endif %}{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  {% if user == project.owner %}
+    <form class="inline" method="post" action="{% url 'member-add' project.pk %}">
+      {% csrf_token %}
+      <label for="username">Add a person by username</label>
+      <input id="username" name="username" maxlength="150" required autocomplete="off">
+      <button>Add member</button>
+    </form>
+    <form method="post" action="{% url 'project-delete' project.pk %}" data-confirm="Delete this project and all its tasks?">
+      {% csrf_token %}<button class="link danger">Delete project</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

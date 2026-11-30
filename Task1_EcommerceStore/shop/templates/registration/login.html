@@ -1,0 +1,12 @@
+{% extends "shop/base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<form class="panel narrow" method="post">
+  <h1>Log in</h1>
+  {% csrf_token %}
+  {{ form.as_p }}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button>Log in</button>
+  <p>New here? <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
+</form>
+{% endblock %}

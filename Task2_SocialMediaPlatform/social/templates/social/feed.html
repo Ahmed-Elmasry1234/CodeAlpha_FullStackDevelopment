@@ -1,0 +1,21 @@
+{% extends "social/base.html" %}
+{% block title %}Feed{% endblock %}
+{% block content %}
+<div class="columns">
+  <div>
+    <h1>Your feed</h1>
+    <form class="card compose" method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="compose-end"><span id="post-count" aria-live="off"></span><button>Post</button></div>
+    </form>
+    {% for post in page %}
+      {% include "social/_post.html" %}
+    {% empty %}
+      <p class="empty">Your feed is empty. Write a post, or <a href="{% url 'search' %}">find people to follow</a>.</p>
+    {% endfor %}
+    {% include "social/_pages.html" %}
+  </div>
+  {% include "social/_aside.html" %}
+</div>
+{% endblock %}

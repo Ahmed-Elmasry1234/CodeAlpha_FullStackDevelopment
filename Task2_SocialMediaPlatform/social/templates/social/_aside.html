@@ -1,0 +1,6 @@
+{% if people %}
+<aside class="card">
+  <h2>People to follow</h2>
+  <ul class="people">{% for profile in people %}{% include "social/_person.html" with show_follow=True %}{% endfor %}</ul>
+</aside>
+{% endif %}

@@ -1,0 +1,35 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Quad{% endblock %} | Quad</title>
+  <link rel="stylesheet" href="{% static 'social/style.css' %}">
+  <script src="{% static 'social/app.js' %}" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="{% if user.is_authenticated %}{% url 'feed' %}{% else %}{% url 'explore' %}{% endif %}">Quad</a>
+    <nav aria-label="Main">
+      {% if user.is_authenticated %}<a href="{% url 'feed' %}">Feed</a>{% endif %}
+      <a href="{% url 'explore' %}">Explore</a>
+      <a href="{% url 'search' %}">Find people</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'profile' user.username %}">My profile</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Log out</button></form>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+        <a class="join" href="{% url 'register' %}">Join</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main id="main">
+    <div id="notices" aria-live="polite">
+      {% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>Internship project. Accounts marked (demo) are examples.</footer>
+</body>
+</html>

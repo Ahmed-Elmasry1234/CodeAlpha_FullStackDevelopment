@@ -1,0 +1,9 @@
+{% extends "board/base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<form class="panel narrow" method="post">
+  <h1>Create an account</h1>
+  {% csrf_token %}{{ form.as_p }}<button>Create account</button>
+  <p>Already registered? <a href="{% url 'login' %}">Log in</a></p>
+</form>
+{% endblock %}

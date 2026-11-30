@@ -1,0 +1,5 @@
+<ul class="comments">
+  {% for comment in comments %}
+    <li class="panel"><strong>{{ comment.author.username }}</strong> <span class="meta">{{ comment.created_at|date:"j M, H:i" }}</span><p>{{ comment.text|linebreaksbr }}</p></li>
+  {% empty %}<li class="empty">No comments yet.</li>{% endfor %}
+</ul>

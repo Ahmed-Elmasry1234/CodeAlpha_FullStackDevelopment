@@ -1,0 +1,30 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TeamLane{% endblock %} | TeamLane</title>
+  <link rel="stylesheet" href="{% static 'board/style.css' %}">
+  <script src="{% static 'board/app.js' %}" defer></script>
+</head>
+<body{% if user.is_authenticated %} data-live{% endif %}>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="{% url 'dashboard' %}">TeamLane</a>
+    {% if user.is_authenticated %}
+      <nav aria-label="Main">
+        <a href="{% url 'dashboard' %}">Projects</a>
+        <a href="{% url 'notifications' %}">Notifications <span id="unread" class="badge"{% if not unread_count %} hidden{% endif %}>{{ unread_count }}</span></a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Log out {{ user.username }}</button></form>
+      </nav>
+    {% endif %}
+  </header>
+  <main id="main">
+    <div id="notices" aria-live="polite">
+      {% for message in messages %}<p class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

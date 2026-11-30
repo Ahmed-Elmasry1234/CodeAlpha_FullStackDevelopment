@@ -1,0 +1,27 @@
+{% extends "shop/base.html" %}
+{% load static %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'products' %}">Back to products</a></p>
+<article class="detail">
+  <img src="{% static 'shop/products/'|add:product.image %}" alt="Drawing of the {{ product.name|lower }}" width="240" height="200">
+  <div>
+    <h1>{{ product.name }}</h1>
+    <p class="price">{{ product.price }} EGP</p>
+    <p>{{ product.description }}</p>
+    <dl>
+      <dt>Category</dt><dd>{{ product.category }}</dd>
+      <dt>Stock</dt><dd>{% if not product.stock %}Sold out{% elif product.stock <= 5 %}Only {{ product.stock }} left{% else %}In stock{% endif %}</dd>
+      {% if in_cart %}<dt>In your cart</dt><dd>{{ in_cart }}</dd>{% endif %}
+    </dl>
+    {% if product.stock %}
+      <form class="add-form" method="post" action="{% url 'cart-change' product.pk 'add' %}" data-cart-add>
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+        <label for="quantity">Quantity</label>
+        <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ limit }}" required>
+        <button>Add to cart</button>
+      </form>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

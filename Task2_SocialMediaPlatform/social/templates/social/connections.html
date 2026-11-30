@@ -1,0 +1,12 @@
+{% extends "social/base.html" %}
+{% block title %}{{ owner.profile.name }}: {{ kind }}{% endblock %}
+{% block content %}
+<div class="one">
+  <p><a href="{{ owner.profile.get_absolute_url }}">Back to {{ owner.profile.name }}</a></p>
+  <h1>{% if kind == "followers" %}Followers of{% else %}Followed by{% endif %} {{ owner.profile.name }}</h1>
+  <ul class="people card">
+    {% for profile in page %}{% include "social/_person.html" %}{% empty %}<li>Nobody yet.</li>{% endfor %}
+  </ul>
+  {% include "social/_pages.html" %}
+</div>
+{% endblock %}

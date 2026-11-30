@@ -1,0 +1,34 @@
+{% extends "board/base.html" %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+<div class="columns2">
+  <section>
+    <h1>My projects</h1>
+    <ul class="projects">
+      {% for project in projects %}
+        <li class="panel">
+          <h2><a href="{{ project.get_absolute_url }}">{{ project.name }}</a></h2>
+          {% if project.description %}<p>{{ project.description }}</p>{% endif %}
+          <p class="meta">{{ project.done }} of {{ project.total }} task{{ project.total|pluralize }} done, {{ project.people }} member{{ project.people|pluralize }}</p>
+          {% if project.total %}<progress max="{{ project.total }}" value="{{ project.done }}" aria-label="Progress of {{ project.name }}"></progress>{% endif %}
+        </li>
+      {% empty %}
+        <li class="empty">No projects yet. Create your first one.</li>
+      {% endfor %}
+    </ul>
+    <h2>My open tasks</h2>
+    <ul class="mine">
+      {% for task in tasks %}
+        <li><a href="{{ task.get_absolute_url }}">{{ task.title }}</a>
+          <span class="meta">{{ task.project.name }}, {{ task.get_status_display }}{% if task.due_date %}, due {{ task.due_date|date:"j M" }}{% endif %}</span>
+          {% if task.overdue %}<span class="late">Overdue</span>{% endif %}</li>
+      {% empty %}<li class="empty">Nothing is assigned to you.</li>{% endfor %}
+    </ul>
+  </section>
+  <form class="panel" method="post">
+    <h2>New project</h2>
+    {% csrf_token %}{{ form.as_p }}
+    <button>Create project</button>
+  </form>
+</div>
+{% endblock %}

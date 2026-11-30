@@ -1,0 +1,9 @@
+{% extends "social/base.html" %}
+{% block title %}Join{% endblock %}
+{% block content %}
+<div class="one narrow">
+  <h1>Join Quad</h1>
+  <form class="card" method="post">{% csrf_token %}{{ form.as_p }}<button>Create account</button></form>
+  <p>Already a member? <a href="{% url 'login' %}">Log in</a></p>
+</div>
+{% endblock %}

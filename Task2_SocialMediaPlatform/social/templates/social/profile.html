@@ -1,0 +1,31 @@
+{% extends "social/base.html" %}
+{% block title %}{{ owner.profile.name }}{% endblock %}
+{% block content %}
+<div class="one">
+  <section class="card profile">
+    {% include "social/_avatar.html" with profile=owner.profile %}
+    <div>
+      <h1>{{ owner.profile.name }}</h1>
+      <p class="handle">@{{ owner.username }}{% if owner.profile.location %}, {{ owner.profile.location }}{% endif %}</p>
+      {% if owner.profile.bio %}<p>{{ owner.profile.bio }}</p>{% endif %}
+      <p class="numbers">
+        <a href="{% url 'connections' owner.username 'followers' %}"><strong id="followers">{{ follower_count }}</strong> followers</a>
+        <a href="{% url 'connections' owner.username 'following' %}"><strong>{{ following_count }}</strong> following</a>
+      </p>
+      {% if user == owner %}
+        <a class="button quiet" href="{% url 'edit-profile' %}">Edit profile</a>
+      {% elif user.is_authenticated %}
+        <form method="post" action="{% url 'follow' owner.username %}" data-follow>
+          {% csrf_token %}<input type="hidden" name="action" value="{% if is_following %}unfollow{% else %}follow{% endif %}">
+          <button class="{% if is_following %}quiet{% endif %}">{% if is_following %}Unfollow{% else %}Follow{% endif %}</button>
+        </form>
+      {% else %}
+        <a class="button" href="{% url 'login' %}?next={{ request.path }}">Log in to follow</a>
+      {% endif %}
+    </div>
+  </section>
+  <h2>Posts</h2>
+  {% for post in page %}{% include "social/_post.html" %}{% empty %}<p class="empty">No posts yet.</p>{% endfor %}
+  {% include "social/_pages.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+<div class="lanes">
+  {% for column in columns %}
+    <section class="lane {{ column.value }}" data-status="{{ column.value }}">
+      <h2>{{ column.label }} <span class="count">{{ column.tasks|length }}</span></h2>
+      <ul>
+        {% for task in column.tasks %}
+          <li class="card" draggable="true" data-task="{{ task.pk }}" data-status="{{ task.status }}">
+            <a href="{{ task.get_absolute_url }}" draggable="false">{{ task.title }}</a>
+            <p class="meta">{% if task.assignee %}{{ task.assignee.username }}{% else %}Unassigned{% endif %}{% if task.due_date %}, due {{ task.due_date|date:"j M" }}{% endif %}{% if task.comment_count %}, {{ task.comment_count }} comment{{ task.comment_count|pluralize }}{% endif %}</p>
+            {% if task.overdue %}<p class="late">Overdue</p>{% endif %}
+            <form method="post" action="{% url 'task-move' task.pk %}" data-move>
+              {% csrf_token %}
+              <label for="move{{ task.pk }}">Move to</label>
+              <select id="move{{ task.pk }}" name="status">
+                {% for value, label in statuses %}<option value="{{ value }}"{% if value == task.status %} selected{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+              <button class="move-button">Move</button>
+            </form>
+          </li>
+        {% empty %}<li class="empty">No tasks</li>{% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+</div>

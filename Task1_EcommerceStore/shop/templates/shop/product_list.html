@@ -1,0 +1,42 @@
+{% extends "shop/base.html" %}
+{% load static %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Things for your study desk</h1>
+  <form class="search" role="search">
+    {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+    <label for="q">Search products</label>
+    <input type="search" id="q" name="q" value="{{ query }}" maxlength="60">
+    <button>Search</button>
+  </form>
+</div>
+<nav class="filters" aria-label="Categories">
+  <a href="{% url 'products' %}" {% if not category %}aria-current="page"{% endif %}>All</a>
+  {% for name in categories %}
+    <a href="?category={{ name|urlencode }}" {% if name == category %}aria-current="page"{% endif %}>{{ name }}</a>
+  {% endfor %}
+</nav>
+<ul class="grid">
+  {% for product in products %}
+    <li class="product">
+      <a href="{{ product.get_absolute_url }}">
+        <img src="{% static 'shop/products/'|add:product.image %}" alt="" width="240" height="200">
+        <h2>{{ product.name }}</h2>
+      </a>
+      <p>{{ product.summary }}</p>
+      <div class="buy">
+        <strong>{{ product.price }} EGP</strong>
+        {% if product.stock %}
+          <form method="post" action="{% url 'cart-change' product.pk 'add' %}" data-cart-add>
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button aria-label="Add {{ product.name }} to cart">Add to cart</button>
+          </form>
+        {% else %}<span class="out">Sold out</span>{% endif %}
+      </div>
+    </li>
+  {% empty %}
+    <li class="empty">No products match. <a href="{% url 'products' %}">Show all products</a></li>
+  {% endfor %}
+</ul>
+{% endblock %}

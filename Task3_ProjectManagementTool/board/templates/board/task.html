@@ -1,0 +1,31 @@
+{% extends "board/base.html" %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block content %}
+<p><a href="{{ project.get_absolute_url }}">Back to {{ project.name }}</a></p>
+<h1>{{ task.title }}</h1>
+<p id="live-state" class="meta" data-project="{{ project.pk }}" data-task="{{ task.pk }}">Live updates: connecting</p>
+<p id="stale" class="notice warning" hidden>This task changed. <a href="{{ task.get_absolute_url }}">Load the new details</a></p>
+<div class="columns2">
+  <section>
+    <h2>Comments</h2>
+    <div id="comments" data-url="{% url 'comments' task.pk %}">{% include "board/_comments.html" %}</div>
+    <form class="panel" method="post" action="{% url 'comment-add' task.pk %}">
+      {% csrf_token %}{{ comment_form.as_p }}<button>Add comment</button>
+    </form>
+  </section>
+  <div>
+    <form id="task-edit" class="panel" method="post" data-version="{{ task.version }}">
+      <h2>Details</h2>
+      {% csrf_token %}<input type="hidden" name="version" value="{{ task.version }}">
+      {{ form.as_p }}
+      <button>Save task</button>
+      <p class="meta">Created by {{ task.created_by.username|default:"a former member" }} on {{ task.created_at|date:"j M Y" }}</p>
+    </form>
+    {% if can_delete %}
+      <form method="post" action="{% url 'task-delete' task.pk %}" data-confirm="Delete this task?">
+        {% csrf_token %}<button class="link danger">Delete task</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

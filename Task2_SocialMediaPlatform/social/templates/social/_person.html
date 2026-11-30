@@ -1,0 +1,10 @@
+<li class="person">
+  {% include "social/_avatar.html" %}
+  <div><a class="who" href="{{ profile.get_absolute_url }}">{{ profile.name }}</a><span>@{{ profile.user.username }}</span></div>
+  {% if user.is_authenticated and profile.user != user and show_follow %}
+    <form method="post" action="{% url 'follow' profile.user.username %}">
+      {% csrf_token %}<input type="hidden" name="action" value="follow"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="small" aria-label="Follow {{ profile.name }}">Follow</button>
+    </form>
+  {% endif %}
+</li>

@@ -1,0 +1,33 @@
+{% extends "social/base.html" %}
+{% block title %}Post by {{ post.author.profile.name }}{% endblock %}
+{% block content %}
+<div class="one">
+  <h1 class="hidden">Post</h1>
+  {% include "social/_post.html" %}
+  {% if user == post.author %}
+    <form method="post" action="{% url 'delete-post' post.pk %}" data-confirm="Delete this post and its comments?">
+      {% csrf_token %}<button class="link">Delete post</button>
+    </form>
+  {% endif %}
+  <h2>Comments</h2>
+  <ul class="comments">
+    {% for comment in comments %}
+      <li class="card">
+        <a class="who" href="{% url 'profile' comment.author.username %}">{{ comment.author.profile.name }}</a>
+        <span class="when">{{ comment.created_at|timesince }} ago</span>
+        <p>{{ comment.text }}</p>
+        {% if user == comment.author or user == post.author %}
+          <form method="post" action="{% url 'delete-comment' comment.pk %}" data-confirm="Delete this comment?">
+            {% csrf_token %}<button class="link">Delete comment</button>
+          </form>
+        {% endif %}
+      </li>
+    {% empty %}<li class="empty">No comments yet.</li>{% endfor %}
+  </ul>
+  {% if user.is_authenticated %}
+    <form class="card" method="post">{% csrf_token %}{{ form.as_p }}<button>Add comment</button></form>
+  {% else %}
+    <p><a href="{% url 'login' %}?next={{ post.get_absolute_url }}">Log in</a> to comment.</p>
+  {% endif %}
+</div>
+{% endblock %}

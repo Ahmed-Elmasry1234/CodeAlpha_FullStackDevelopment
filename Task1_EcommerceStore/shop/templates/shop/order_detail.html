@@ -1,0 +1,25 @@
+{% extends "shop/base.html" %}
+{% block title %}Order {{ order.pk }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'orders' %}">Back to my orders</a></p>
+<h1>Order {{ order.pk }}</h1>
+<p><span class="status {{ order.status }}">{{ order.get_status_display }}</span> placed {{ order.created_at|date:"j M Y, H:i" }}</p>
+<div class="split">
+  <section class="panel">
+    <h2>Items</h2>
+    <ul class="summary">
+      {% for item in order.items.all %}<li><span>{{ item.quantity }} × {{ item.name }}</span><span>{{ item.subtotal }} EGP</span></li>{% endfor %}
+    </ul>
+    <p class="total">Total: <strong>{{ order.total }} EGP</strong></p>
+  </section>
+  <section class="panel">
+    <h2>Delivery</h2>
+    <p>{{ order.full_name }}<br>{{ order.address }}<br>{{ order.city }}<br>{{ order.phone }}</p>
+    {% if order.status == "placed" %}
+      <form method="post" action="{% url 'order-cancel' order.pk %}" data-confirm="Cancel this order?">
+        {% csrf_token %}<button class="quiet">Cancel order</button>
+      </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "shop/base.html" %}
+{% load static %}
+{% block title %}Cart{% endblock %}
+{% block content %}
+<h1>Your cart</h1>
+{% if rows %}
+  <ul class="rows">
+    {% for row in rows %}
+      <li>
+        <img src="{% static 'shop/products/'|add:row.product.image %}" alt="" width="96" height="80">
+        <div class="what">
+          <a href="{{ row.product.get_absolute_url }}">{{ row.product.name }}</a>
+          <span>{{ row.product.price }} EGP each</span>
+          {% if row.short %}<span class="out">Only {{ row.product.stock }} left. Change the quantity.</span>{% endif %}
+        </div>
+        <form method="post" action="{% url 'cart-change' row.product.pk 'set' %}">
+          {% csrf_token %}
+          <label for="q{{ row.product.pk }}">Quantity</label>
+          <input type="number" id="q{{ row.product.pk }}" name="quantity" value="{{ row.quantity }}" min="0" max="20" required>
+          <button class="quiet">Update</button>
+        </form>
+        <strong>{{ row.subtotal }} EGP</strong>
+        <form method="post" action="{% url 'cart-change' row.product.pk 'remove' %}">
+          {% csrf_token %}<button class="link" aria-label="Remove {{ row.product.name }}">Remove</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+  <p class="total">Total: <strong>{{ total }} EGP</strong></p>
+  {% if blocked %}
+    <p class="out">Fix the quantities above to continue.</p>
+  {% else %}
+    <p><a class="button" href="{% url 'checkout' %}">Go to checkout</a></p>
+    {% if not user.is_authenticated %}<p>You will be asked to log in or register first.</p>{% endif %}
+  {% endif %}
+{% else %}
+  <p class="empty">Your cart is empty. <a href="{% url 'products' %}">Choose a product</a></p>
+{% endif %}
+{% endblock %}

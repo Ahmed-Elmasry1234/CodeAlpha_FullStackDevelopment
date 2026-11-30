@@ -1,0 +1,10 @@
+{% extends "board/base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<form class="panel narrow" method="post">
+  <h1>Log in</h1>
+  <p>Plan group work on shared boards.</p>
+  {% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button>Log in</button>
+  <p>No account? <a href="{% url 'register' %}">Create one</a></p>
+</form>
+{% endblock %}

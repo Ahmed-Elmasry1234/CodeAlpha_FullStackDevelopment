@@ -1,0 +1,12 @@
+{% extends "social/base.html" %}
+{% block title %}Explore{% endblock %}
+{% block content %}
+<div class="columns">
+  <div>
+    <h1>Latest posts</h1>
+    {% for post in page %}{% include "social/_post.html" %}{% empty %}<p class="empty">No posts yet.</p>{% endfor %}
+    {% include "social/_pages.html" %}
+  </div>
+  {% include "social/_aside.html" %}
+</div>
+{% endblock %}

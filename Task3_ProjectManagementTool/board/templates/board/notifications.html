@@ -1,0 +1,14 @@
+{% extends "board/base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+{% if unread_count %}<form method="post">{% csrf_token %}<button>Mark all as read</button></form>{% endif %}
+<ul class="notes">
+  {% for note in notifications %}
+    <li class="panel{% if not note.read %} new{% endif %}">
+      <a href="{% if note.task %}{{ note.task.get_absolute_url }}{% else %}{{ note.project.get_absolute_url }}{% endif %}">{{ note.text }}</a>
+      <span class="meta">{% if not note.read %}New, {% endif %}{{ note.created_at|date:"j M, H:i" }}</span>
+    </li>
+  {% empty %}<li class="empty">No notifications yet.</li>{% endfor %}
+</ul>
+{% endblock %}

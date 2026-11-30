@@ -1,0 +1,17 @@
+{% extends "social/base.html" %}
+{% block title %}Find people{% endblock %}
+{% block content %}
+<div class="one">
+  <h1>Find people</h1>
+  <form class="search" role="search">
+    <label for="q">Name or username</label>
+    <input type="search" id="q" name="q" value="{{ query }}" maxlength="50" required>
+    <button>Search</button>
+  </form>
+  {% if query %}
+    <ul class="people card">
+      {% for profile in people %}{% include "social/_person.html" %}{% empty %}<li>Nobody matches “{{ query }}”.</li>{% endfor %}
+    </ul>
+  {% endif %}
+</div>
+{% endblock %}
